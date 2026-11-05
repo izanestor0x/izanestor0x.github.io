@@ -25,7 +25,7 @@
   <!-- Tinta: el borde de las letras se corre como tinta sobre papel; main.js cambia la semilla para que hierva -->
   <svg class="ink-defs" width="0" height="0" aria-hidden="true" focusable="false">
     <filter id="ink-lg" x="-4%" y="-8%" width="108%" height="116%" color-interpolation-filters="sRGB">
-      <feTurbulence class="ink-noise" type="fractalNoise" baseFrequency=".022" numOctaves="2" seed="1" result="wobble"/>
+      <feTurbulence class="ink-noise" type="fractalNoise" baseFrequency=".022" numOctaves="1" seed="1" result="wobble"/>
       <feDisplacementMap in="SourceGraphic" in2="wobble" scale="9" xChannelSelector="R" yChannelSelector="G" result="moved"/>
       <feTurbulence class="ink-noise" type="fractalNoise" baseFrequency=".75" numOctaves="1" seed="4" result="grain"/>
       <feDisplacementMap in="moved" in2="grain" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="rough"/>

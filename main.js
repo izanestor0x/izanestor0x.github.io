@@ -52,7 +52,7 @@
   const POSES = [1, .6, .22, .6]; // wings open → closed → open, drawn as four frames
 
   // Engraving → cut-out: a scissor margin around the figure, filled with paper, the engraving printed on it.
-  const PAD = 6;
+  const PAD = 14; // room for the scissor margin and the shadow baked under it
   function silhouette(img, maxW) {
     const w = Math.min(img.naturalWidth, maxW);
     const h = Math.round(img.naturalHeight * w / img.naturalWidth);
@@ -80,7 +80,16 @@
     g.drawImage(img, PAD, PAD, mask.w, mask.h);
     g.globalCompositeOperation = 'destination-in';
     g.drawImage(mask.c, 0, 0);
-    return c;
+    // the shadow is baked in once here, so the canvas never blurs anything while the swarm flies
+    const out = document.createElement('canvas');
+    out.width = c.width; out.height = c.height;
+    const o = out.getContext('2d');
+    o.shadowColor = 'rgba(74, 56, 30, .22)';
+    o.shadowBlur = 6;
+    o.shadowOffsetX = 3;
+    o.shadowOffsetY = 6;
+    o.drawImage(c, 0, 0);
+    return out;
   }
 
   async function swarm(hero) {
@@ -173,11 +182,6 @@
     function draw() {
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       ctx.clearRect(0, 0, W, H);
-      // paper lifted a few millimetres off the page
-      ctx.shadowColor = 'rgba(74, 56, 30, .2)';
-      ctx.shadowBlur = 5 * DPR;
-      ctx.shadowOffsetX = (1 + LIGHT.x * 5) * DPR;
-      ctx.shadowOffsetY = (2 + LIGHT.y * 4) * DPR;
       flies.sort((p, q) => p.z - q.z);
       for (const f of flies) {
         const s = f.sprite;
@@ -459,7 +463,7 @@
           w.classList.add('is-bold');
           setTimeout(() => w.classList.remove('is-bold'), rand(900, 2600));
         }
-      }, 110);
+      }, 220);
     }
 
     // Terms in the text light up every matching word in the field
@@ -798,13 +802,18 @@
   /* ——— Light: one lamp the pointer carries; every shadow on the page leans away from it ——— */
 
   function light() {
-    const root = document.documentElement;
-    let tx = LIGHT.x, ty = LIGHT.y, raf = 0;
+    // the light is set on the few things that cast a moving shadow, not on the root: a root variable
+    // would make the browser restyle every element of the page on every frame the mouse moves
+    const lit = [...document.querySelectorAll('.work__plates .plate, .plate--inline, .btn, .thought img, .definition')];
+    let tx = LIGHT.x, ty = LIGHT.y, raf = 0, skip = false;
     const paint = () => {
-      LIGHT.x += (tx - LIGHT.x) * .08;
-      LIGHT.y += (ty - LIGHT.y) * .08;
-      root.style.setProperty('--lx', LIGHT.x.toFixed(3));
-      root.style.setProperty('--ly', LIGHT.y.toFixed(3));
+      // shadows only need to keep up with the eye, not the display: repaint them every other frame
+      skip = !skip;
+      if (skip) { raf = requestAnimationFrame(paint); return; }
+      LIGHT.x += (tx - LIGHT.x) * .15;
+      LIGHT.y += (ty - LIGHT.y) * .15;
+      const x = LIGHT.x.toFixed(3), y = LIGHT.y.toFixed(3);
+      lit.forEach((el) => { el.style.setProperty('--lx', x); el.style.setProperty('--ly', y); });
       raf = Math.abs(tx - LIGHT.x) + Math.abs(ty - LIGHT.y) > .004 ? requestAnimationFrame(paint) : 0;
     };
     const aim = (x, y) => { tx = x; ty = y; if (!raf) raf = requestAnimationFrame(paint); };
@@ -822,15 +831,23 @@
 
   /* ——— Ink: the letters' edges boil on a three-frame loop, like stop-motion ——— */
 
+  // Only the big name (when it is on screen) and the small logo boil; the headings keep one still
+  // impression of ink, because re-drawing turbulence across every heading costs more than it shows.
   function ink() {
     if (reduced) return;
-    const noises = [...document.querySelectorAll('.ink-noise')];
-    const base = noises.map((n) => Number(n.getAttribute('seed')));
+    const big = [...document.querySelectorAll('#ink-lg .ink-noise')];
+    const small = [...document.querySelectorAll('#ink-sm .ink-noise')];
+    const seeds = (list) => list.map((n) => Number(n.getAttribute('seed')));
+    const bigSeeds = seeds(big), smallSeeds = seeds(small);
+    let bigOn = 0;
+    const watch = new IntersectionObserver((entries) => entries.forEach((e) => { bigOn += e.isIntersecting ? 1 : -1; bigOn = Math.max(0, bigOn); }));
+    document.querySelectorAll('.mark, .contact__braces').forEach((el) => watch.observe(el));
     let frame = 0;
     setInterval(() => {
       if (document.hidden) return;
       frame = (frame + 1) % 3;
-      noises.forEach((n, i) => n.setAttribute('seed', base[i] + frame * 11));
+      if (bigOn) big.forEach((n, i) => n.setAttribute('seed', bigSeeds[i] + frame * 11));
+      small.forEach((n, i) => n.setAttribute('seed', smallSeeds[i] + frame * 11));
     }, 125);
   }
 
