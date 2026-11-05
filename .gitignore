@@ -1,0 +1,7 @@
+# Source footage from the reference videos: not ours to publish
+*.mov
+# Full-size plates the tools/ scripts cut from; the site uses the cut versions in assets/img and assets/specimens
+assets/raw/
+# Local editor and preview settings
+.claude/
+.DS_Store

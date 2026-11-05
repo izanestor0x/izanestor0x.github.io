@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Izan Estor Quero — Portfolio</title>
+  <meta name="description" content="Izan Estor Quero, técnico en sistemas y redes y estudiante de desarrollo web en Tarragona. Soporte IT, servidores Linux, Active Directory y Cloudflare.">
+  <meta name="theme-color" content="#EFE5D2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/specimens/swallowtail-a.webp">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    document.documentElement.classList.add('js');
+    // the theme is set before the first paint, so a dark reader never sees a flash of light paper
+    try {
+      var t = localStorage.getItem('pf-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+</head>
+<body>
+
+  <!-- Tinta: el borde de las letras se corre como tinta sobre papel; main.js cambia la semilla para que hierva -->
+  <svg class="ink-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <filter id="ink-lg" x="-4%" y="-8%" width="108%" height="116%" color-interpolation-filters="sRGB">
+      <feTurbulence class="ink-noise" type="fractalNoise" baseFrequency=".022" numOctaves="2" seed="1" result="wobble"/>
+      <feDisplacementMap in="SourceGraphic" in2="wobble" scale="9" xChannelSelector="R" yChannelSelector="G" result="moved"/>
+      <feTurbulence class="ink-noise" type="fractalNoise" baseFrequency=".75" numOctaves="1" seed="4" result="grain"/>
+      <feDisplacementMap in="moved" in2="grain" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+      <feGaussianBlur in="rough" stdDeviation=".9" result="soft"/>
+      <feComponentTransfer in="soft"><feFuncA type="linear" slope="2.4" intercept="-.55"/></feComponentTransfer>
+    </filter>
+    <filter id="ink-md" x="-4%" y="-10%" width="108%" height="120%" color-interpolation-filters="sRGB">
+      <feTurbulence class="ink-noise" type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="2" result="wobble"/>
+      <feDisplacementMap in="SourceGraphic" in2="wobble" scale="4.5" xChannelSelector="R" yChannelSelector="G" result="moved"/>
+      <feTurbulence class="ink-noise" type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="5" result="grain"/>
+      <feDisplacementMap in="moved" in2="grain" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+      <feGaussianBlur in="rough" stdDeviation=".5" result="soft"/>
+      <feComponentTransfer in="soft"><feFuncA type="linear" slope="2" intercept="-.4"/></feComponentTransfer>
+    </filter>
+    <filter id="ink-sm" x="-6%" y="-14%" width="112%" height="128%" color-interpolation-filters="sRGB">
+      <feTurbulence class="ink-noise" type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="3" result="wobble"/>
+      <feDisplacementMap in="SourceGraphic" in2="wobble" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="moved"/>
+      <feTurbulence class="ink-noise" type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="6" result="grain"/>
+      <feDisplacementMap in="moved" in2="grain" scale="1.2" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+      <feGaussianBlur in="rough" stdDeviation=".35" result="soft"/>
+      <feComponentTransfer in="soft"><feFuncA type="linear" slope="1.8" intercept="-.3"/></feComponentTransfer>
+    </filter>
+  </svg>
+
+  <!-- Apertura: dos cortes secos de especímenes antes del enjambre -->
+  <div class="intro" aria-hidden="true">
+    <div class="intro__cut intro__cut--stone"><img src="assets/specimens/amanita.webp" alt=""></div>
+    <div class="intro__cut intro__cut--night"><img src="assets/specimens/nautilus.webp" alt=""></div>
+  </div>
+
+  <header class="nav">
+    <a class="nav__mark" href="#top" aria-label="Izan, volver al inicio" data-i18n-label="logo.label"><span class="nav__i" aria-hidden="true"><span class="nav__stem">I</span><span class="nav__cross"></span></span><span class="nav__rest" aria-hidden="true"><span>Z</span><span>A</span><span>N</span></span></a>
+    <div class="lang" role="group" aria-label="Idioma" data-i18n-label="lang.label">
+      <button class="lang__opt" type="button" lang="en" data-lang="en" aria-pressed="false">EN</button><span class="lang__sep" aria-hidden="true">/</span><button class="lang__opt" type="button" lang="es" data-lang="es" aria-pressed="true">ES</button><span class="lang__sep" aria-hidden="true">/</span><button class="lang__opt" type="button" lang="ca" data-lang="ca" aria-pressed="false">CA</button>
+    </div>
+    <button class="theme" type="button" aria-pressed="false" aria-label="Modo oscuro" data-i18n-label="theme.label"><span class="theme__moon" aria-hidden="true"></span></button>
+    <nav aria-label="Principal" data-i18n-label="nav.label">
+      <ul class="nav__links">
+        <li><a href="#trabajo" data-i18n="nav.work">Trabajo</a></li>
+        <li><a href="#sobre-mi" data-i18n="nav.about">Sobre mí</a></li>
+        <li><a href="#trayectoria" data-i18n="nav.path">Trayectoria</a></li>
+        <li><a class="nav__cta" href="#contacto" data-i18n="nav.contact">Contacto</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="top">
+
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+      <canvas class="hero__swarm" aria-hidden="true"></canvas>
+      <div class="hero__inner">
+        <h1 id="hero-title" class="mark" aria-label="Izan Estor Quero, técnico en sistemas y estudiante de desarrollo web" data-i18n-label="hero.label">
+          <span class="mark__fit"><span class="mark__bar"></span><span class="mark__slot" aria-hidden="true"><span class="mark__glyph">I</span></span><span class="mark__slot" aria-hidden="true"><span class="mark__glyph">Z</span></span><span class="mark__slot" aria-hidden="true"><span class="mark__glyph">A</span></span><span class="mark__slot" aria-hidden="true"><span class="mark__glyph">N</span></span><span class="mark__rest"><span class="mark__slot mark__slot--space" aria-hidden="true"><span class="mark__glyph">&nbsp;</span></span><span class="mark__slot" aria-hidden="true"><span class="mark__glyph">E</span></span><span class="mark__slot" aria-hidden="true"><span class="mark__glyph">S</span></span><span class="mark__slot" aria-hidden="true"><span class="mark__glyph">T</span></span><span class="mark__slot" aria-hidden="true"><span class="mark__glyph">O</span></span><span class="mark__slot" aria-hidden="true"><span class="mark__glyph">R</span></span><span class="mark__slot mark__slot--space" aria-hidden="true"><span class="mark__glyph">&nbsp;</span></span><span class="mark__slot" aria-hidden="true"><span class="mark__glyph">Q</span></span><span class="mark__slot" aria-hidden="true"><span class="mark__glyph">U</span></span><span class="mark__slot" aria-hidden="true"><span class="mark__glyph">E</span></span><span class="mark__slot" aria-hidden="true"><span class="mark__glyph">R</span></span><span class="mark__slot" aria-hidden="true"><span class="mark__glyph">O</span></span></span></span>
+        </h1>
+        <p class="hero__lede" data-hero-late data-i18n="hero.lede">Técnico en sistemas y redes, estudiante de desarrollo web. Cuido lo que no se ve para que todo lo demás funcione.</p>
+        <div class="hero__actions" data-hero-late>
+          <a class="btn" href="#trabajo" data-i18n="hero.cta">Ver el trabajo</a>
+          <a class="link" href="#contacto" data-i18n="hero.write">Escríbeme</a>
+        </div>
+      </div>
+      <p class="hero__caption" data-hero-late data-i18n="hero.caption">Lepidópteros grabados por Wenceslaus Hollar, 1644.</p>
+    </section>
+
+    <!-- SOBRE MÍ -->
+    <section class="about" id="sobre-mi" aria-labelledby="about-title">
+      <div class="about__field" aria-hidden="true" data-rise>
+        <div class="wordfield" data-words="LINUX DEBIAN UBUNTU SSH APACHE SAMBA NFS WINDOWS SERVER ACTIVE DIRECTORY DOCKER DNS RED CLOUDFLARE TUNNEL ZERO TRUST SSL CERTBOT REDIS WORDPRESS MARIADB PHP JAVA HTML CSS CUPS ZENTYAL HARDWARE SOPORTE COPIAS PERMISOS DOMINIO NODO PUERTO PUERTA LLAVE PREGUNTAR ESCUCHAR DUDAR ENTENDER CUIDAR SOSTENER ESPERAR OBSERVAR NOMBRAR APRENDER ORDEN CAOS RAÍZ SILENCIO TIEMPO CALMA PUENTE CAMINO RÍO IDEA RAZÓN"></div>
+      </div>
+      <div class="about__text">
+        <h2 id="about-title" class="h2" data-rise data-i18n="about.title">Sobre mí</h2>
+        <p class="statement" data-rise data-i18n="about.statement">Me interesa lo que sostiene las cosas: el servidor que nadie ve, la red que solo se nota el día que falla.</p>
+        <p class="body" data-rise data-i18n="about.body1">Soy técnico en Sistemas Microinformáticos y Redes y estudio primero de Desarrollo de Aplicaciones Web en el Institut Francesc Vidal i Barraquer. He pasado 550 horas resolviendo incidencias en un centro educativo, he montado y asegurado servidores con <button class="term" type="button" data-term="LINUX APACHE SSH" data-def="linux" aria-expanded="false" aria-controls="definicion">Linux y Apache</button> y he levantado dominios con <button class="term" type="button" data-term="ACTIVE DIRECTORY SAMBA DOMINIO" data-def="dominio" aria-expanded="false" aria-controls="definicion">Active Directory y Samba</button>.</p>
+        <p class="body" data-rise data-i18n="about.body2">Disfruto el momento en que algo invisible empieza a funcionar: un túnel de <button class="term" type="button" data-term="CLOUDFLARE TUNNEL ZERO TRUST SSL" data-def="cloudflare" aria-expanded="false" aria-controls="definicion">Cloudflare</button> que publica un sitio sin abrir puertos, un certificado que se renueva solo. Ahora aprendo a construir lo que va encima, con <button class="term" type="button" data-term="JAVA HTML CSS" data-def="web" aria-expanded="false" aria-controls="definicion">Java, HTML y CSS</button>, sin olvidar lo primero: <button class="term" type="button" data-term="ENTENDER PREGUNTAR DUDAR ESCUCHAR" data-def="entender" aria-expanded="false" aria-controls="definicion">entender antes de tocar</button>.</p>
+        <dl class="facts" data-rise data-i18n="about.facts">
+          <div><dt>Ahora</dt><dd>Primero de DAW y buscando un puesto en soporte IT o sistemas</dd></div>
+          <div><dt>Base</dt><dd>Els Pallaresos, Tarragona</dd></div>
+          <div><dt>Horario</dt><dd>Turno de tarde o media jornada</dd></div>
+          <div><dt>Idiomas</dt><dd>Catalán (C1) y castellano nativos, inglés B1</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <figure class="thought" data-rise>
+      <img src="assets/specimens/skipper.webp" alt="" width="440" height="251" loading="lazy">
+      <blockquote><p data-i18n="thought">Lo que funciona no se nota. Por eso aprendí a cuidar lo que no se ve.</p></blockquote>
+    </figure>
+
+    <!-- TRABAJO -->
+    <section class="work" id="trabajo" aria-labelledby="work-title">
+      <h2 id="work-title" class="h2 work__title" data-rise data-i18n="work.title">Trabajo</h2>
+      <div class="work__grid">
+        <ol class="work__list">
+          <li class="project" data-plate="0" tabindex="0">
+            <figure class="plate plate--inline" style="--ground:#4d443b"><img data-i18n-alt="p0.alt" src="assets/img/walcott-mushrooms.jpg" alt="Acuarela de setas sobre musgo de Mary Vaux Walcott, 1880" loading="lazy" width="1400" height="1073"></figure>
+            <h3 class="project__name" data-i18n="p0.name">FiveBits</h3>
+            <p class="project__epigraph" data-i18n="p0.epi">Abrir un sitio al mundo sin abrir una sola puerta.</p>
+            <p class="project__desc" data-i18n="p0.desc">El nuevo portal web del Institut Vidal i Barraquer, hecho en equipo. Me encargué del servidor y la infraestructura: Linux con Apache, MariaDB y PHP, WordPress Multisite con subdominios comodín, publicado con Cloudflare Tunnel y protegido con Zero Trust. También escribí un plugin para sincronizar entradas entre sitios.</p>
+            <p class="project__meta" data-i18n="p0.meta">Linux · Apache · MariaDB · WordPress Multisite · Cloudflare · Redis · 2025–2026</p>
+            <a class="project__link link" href="https://fivebits.site" rel="noopener" data-i18n="p0.link">Visitar fivebits.site</a>
+          </li>
+          <li class="project" data-plate="1" tabindex="0">
+            <figure class="plate plate--inline" style="--ground:#0e0e0e"><img data-i18n-alt="p1.alt" src="assets/img/nautilus-weston.jpg" alt="Concha de nautilus fotografiada por Edward Weston, 1927" loading="lazy" width="954" height="1200"></figure>
+            <h3 class="project__name" data-i18n="p1.name">Un dominio, dos mundos</h3>
+            <p class="project__epigraph" data-i18n="p1.epi">Cada carpeta es una decisión sobre quién puede entrar.</p>
+            <p class="project__desc" data-i18n="p1.desc">Proyecto en pareja de integración de sistemas operativos: dominio con Active Directory y DNS en Windows Server 2022, Samba como controlador en Ubuntu Server, carpetas compartidas con permisos restrictivos, NFS entre Windows y Linux, impresión con CUPS y servicios centralizados con Zentyal.</p>
+            <p class="project__meta" data-i18n="p1.meta">Windows Server 2022 · Active Directory · Samba · NFS · CUPS · Zentyal</p>
+          </li>
+          <li class="project" data-plate="2" tabindex="0">
+            <figure class="plate plate--inline" style="--ground:#06396b"><img data-i18n-alt="p2.alt" src="assets/img/fern-cyanotype.jpg" alt="Cianotipia de un helecho, hacia 1850" loading="lazy" width="690" height="1032"></figure>
+            <h3 class="project__name" data-i18n="p2.name">Soporte en el aula</h3>
+            <p class="project__epigraph" data-i18n="p2.epi">Detrás de cada incidencia hay alguien esperando para poder trabajar.</p>
+            <p class="project__desc" data-i18n="p2.desc">550 horas de prácticas como técnico informático en la Escola Sant Salvador de Tarragona: incidencias de hardware, software y red del profesorado y el alumnado, configuración de red y mantenimiento de los equipos de las aulas.</p>
+            <p class="project__meta" data-i18n="p2.meta">Soporte IT · Redes · Hardware · Ofimática</p>
+          </li>
+          <li class="project" data-plate="3" tabindex="0">
+            <figure class="plate plate--inline" style="--ground:#ece3cf"><img data-i18n-alt="p3.alt" src="assets/img/lamina-fibonacci.jpg" alt="Lámina grabada con la espiral de Fibonacci, un pentagrama y el teorema de Pitágoras" loading="lazy" width="1200" height="1500"></figure>
+            <h3 class="project__name" data-i18n="p3.name">Cuaderno de matemáticas</h3>
+            <p class="project__epigraph" data-i18n="p3.epi">Las matemáticas no se memorizan: se recorren.</p>
+            <p class="project__desc" data-i18n="p3.desc">Lo siguiente que quiero aprender a fondo antes de una ingeniería: álgebra lineal, cálculo y probabilidad, las piezas con las que está hecha la inteligencia artificial. Este cuadro todavía se está llenando.</p>
+            <p class="project__meta" data-i18n="p3.meta">Álgebra lineal · Cálculo · Probabilidad · En curso</p>
+          </li>
+          <li class="project" data-plate="4" tabindex="0">
+            <figure class="plate plate--inline" style="--ground:#0a3a6c"><img data-i18n-alt="p4.alt" src="assets/img/cianotipia-bloch.jpg" alt="Cianotipia de una esfera de Bloch y un circuito de dos cúbits" loading="lazy" width="1200" height="1500"></figure>
+            <h3 class="project__name" data-i18n="p4.name">Primeros cúbits</h3>
+            <p class="project__epigraph" data-i18n="p4.epi">Un cúbit no elige hasta que alguien lo mira.</p>
+            <p class="project__desc" data-i18n="p4.desc">Mi próximo proyecto: entender un cúbit desde cero, de la esfera de Bloch a un primer circuito que entrelace dos cúbits, y ejecutarlo en un simulador cuántico.</p>
+            <p class="project__meta" data-i18n="p4.meta">Computación cuántica · Qiskit · Lo siguiente</p>
+          </li>
+        </ol>
+        <div class="work__stage" aria-hidden="true">
+          <div class="work__plates">
+            <figure class="plate is-on plate--framed" style="--ground:#4d443b"><img src="assets/img/walcott-mushrooms.jpg" alt="" width="1400" height="1073"><figcaption data-i18n="cap0">Estudio de setas, Mary Vaux Walcott, 1880. Como el micelio, la infraestructura vive bajo tierra.</figcaption></figure>
+            <figure class="plate" style="--ground:#0e0e0e"><img src="assets/img/nautilus-weston.jpg" alt="" width="954" height="1200"><figcaption data-i18n="cap1">Nautilus, Edward Weston, 1927. Cámaras separadas, una sola concha.</figcaption></figure>
+            <figure class="plate" style="--ground:#06396b"><img src="assets/img/fern-cyanotype.jpg" alt="" width="690" height="1032"><figcaption data-i18n="cap2">Cianotipia de helecho, álbum Hatton, h. 1850. Lo que queda cuando algo pasa por la luz.</figcaption></figure>
+            <figure class="plate" style="--ground:#ece3cf"><img src="assets/img/lamina-fibonacci.jpg" alt="" width="1200" height="1500"><figcaption data-i18n="cap3" class="is-dark">Tab. I. La espiral de Fibonacci y la proporción áurea.</figcaption></figure>
+            <figure class="plate" style="--ground:#0a3a6c"><img src="assets/img/cianotipia-bloch.jpg" alt="" width="1200" height="1500"><figcaption data-i18n="cap4">Un cúbit en su esfera de Bloch, en cianotipia.</figcaption></figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRAYECTORIA -->
+    <section class="path" id="trayectoria" aria-labelledby="path-title">
+      <div class="path__head">
+        <h2 id="path-title" class="h2" data-rise data-i18n="path.title">Trayectoria</h2>
+        <p class="body" data-rise data-i18n="path.body">«Nadie se baña dos veces en el mismo río», decía Heráclito. Tampoco se vive dos veces el mismo mes: cada cuadro rojo es algo que terminé, y la mancha es el presente, que no deja de extenderse.</p>
+      </div>
+      <div class="path__body">
+        <figure class="calendar" aria-hidden="true" data-rise>
+          <div class="calendar__months" data-i18n="path.months"><span>E</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div>
+          <div class="calendar__rows">
+            <span class="calendar__year">2024</span><span class="calendar__year">2025</span><span class="calendar__year">2026</span>
+          </div>
+          <div class="calendar__grid">
+            <canvas class="calendar__ink"></canvas>
+          </div>
+        </figure>
+        <ol class="milestones">
+          <li data-cell="2024-03"><time data-i18n="m0.time" datetime="2024-03">Mar 2024</time><span data-i18n="m0.text">Certificación Microsoft Office Specialist en Excel y Word.</span></li>
+          <li data-cell="2024-09"><time data-i18n="m1.time" datetime="2024-09">Sep 2024</time><span data-i18n="m1.text">Empiezo el grado medio de Sistemas Microinformáticos y Redes.</span></li>
+          <li data-cell="2025-05"><time data-i18n="m2.time" datetime="2025-05">May 2025</time><span data-i18n="m2.text">Arranca FiveBits. Me quedo con el servidor y la infraestructura.</span></li>
+          <li data-cell="2026-04"><time data-i18n="m3.time" datetime="2026-04">Abr 2026</time><span data-i18n="m3.text">FiveBits, publicado y protegido.</span></li>
+          <li data-cell="2026-06"><time data-i18n="m4.time" datetime="2026-06">Jun 2026</time><span data-i18n="m4.text">Termino SMX con 550 horas de soporte IT en la Escola Sant Salvador.</span></li>
+          <li data-cell="2026-09"><time data-i18n="m5.time" datetime="2026-09">Sep 2026</time><span data-i18n="m5.text">Empiezo DAW y entro como reponedor en Carrefour.</span></li>
+          <li data-cell="2026-10" data-now><time data-i18n="m6.time" datetime="2026-10">Ahora</time><span data-i18n="m6.text">Aprendo a construir lo que va encima de la infraestructura. Y busco dónde hacerlo.</span></li>
+        </ol>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- CONTACTO -->
+  <footer class="contact" id="contacto" aria-labelledby="contact-title">
+    <canvas class="contact__stars" aria-hidden="true"></canvas>
+    <div class="contact__inner">
+      <div class="contact__text">
+        <h2 id="contact-title" class="h2 h2--light" data-rise data-i18n="contact.title">Hablemos</h2>
+        <p class="statement statement--light" data-rise data-i18n="contact.statement">Busco un puesto en soporte IT o sistemas, de tarde o a media jornada. Si traes una pregunta difícil, mejor: ahí empieza todo.</p>
+        <div class="contact__actions" data-rise>
+          <a class="btn btn--clay" data-i18n="contact.mail" data-i18n-href="contact.href" href="mailto:izestor.quero@gmail.com?subject=Hola%20Izan&body=Hola%20Izan%2C%20he%20visto%20tu%20portfolio%20y%E2%80%A6">Escribir un correo</a>
+          <ul class="contact__links">
+            <li><a class="link link--light" href="https://www.linkedin.com/in/izan-estor-quero" rel="noopener">LinkedIn</a></li>
+            <li><a class="link link--light" href="#" data-todo data-i18n="contact.cv">CV en PDF</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="contact__braces" aria-hidden="true" data-rise><span>{</span><span class="contact__caret"></span><span>}</span></p>
+    </div>
+    <p class="credits" data-i18n="credits">© 2026 Izan Estor Quero. Láminas de dominio público:
+      <a href="https://www.artic.edu/artworks/18642">“A Moth, Butterflies, and Bees”</a>, <a href="https://www.artic.edu/artworks/160091">“Five Butterflies and a Moth”</a> y <a href="https://www.artic.edu/artworks/18637">“Three Caterpillars, a Moth, and Four Butterflies”</a>, Wenceslaus Hollar, h. 1644, CC0, Art Institute of Chicago;
+      <a href="https://commons.wikimedia.org/wiki/File:Studieblad_met_paddestoelen,_de_Amanita_Rubescens_en_de_Marasmius_Rotula,_RP-T-1944-82.jpg">“Studieblad met paddestoelen”</a>, Rijksmuseum, CC0, vía Wikimedia Commons;
+      <a href="https://commons.wikimedia.org/wiki/File:Mary_Vaux_Walcott_-_(Untitled-Study_of_Mushrooms)_-_1970.355.215_-_Smithsonian_American_Art_Museum.jpg">“Study of Mushrooms”</a>, Mary Vaux Walcott, dominio público, vía Wikimedia Commons;
+      <a href="https://www.artic.edu/artworks/125577">“Fern Study”, Hatton Fern Album</a>, h. 1850, CC0, Art Institute of Chicago;
+      <a href="https://commons.wikimedia.org/wiki/File:Nautilus_by_Edward_Weston.jpg">“Nautilus”</a>, Edward Weston, 1927, dominio público, vía Wikimedia Commons.
+    </p>
+  </footer>
+
+  <!-- Ficha de diccionario: se rellena desde main.js con la entrada de la palabra pulsada -->
+  <div class="definition" id="definicion" role="dialog" aria-labelledby="definicion-palabra" tabindex="-1" hidden>
+    <span class="definition__tab" aria-hidden="true"></span>
+    <button class="definition__close" type="button" aria-label="Cerrar la definición" data-i18n-label="def.close">×</button>
+    <div class="definition__body"></div>
+    <p class="definition__source" data-i18n="def.source">Del cuaderno de Izan</p>
+  </div>
+
+  <script src="i18n.js" defer></script>
+  <script src="main.js" defer></script>
+</body>
+</html>
