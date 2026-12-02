@@ -10,6 +10,8 @@
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const SPEC = 'assets/specimens/';
   let lang = 'es'; // set by i18n(); Spanish is what index.html is written in
+  // which page is on screen: the site is five one-screen pages, switched by the address (#trabajo…)
+  const onView = (name) => (document.documentElement.dataset.view || 'top') === name;
   const LIGHT = { x: .35, y: .6 }; // where the light comes from, -1..1; shadows fall the other way (see light())
 
   const loadImage = (src) => new Promise((resolve) => {
@@ -198,6 +200,7 @@
 
     let acc = 0, clock = 0;
     function tick(dt) {
+      if (!onView('top')) return;
       acc += dt;
       if (acc < 1 / FPS) return;
       clock += acc;
@@ -277,7 +280,7 @@
     const ease = (t) => t * t * (3 - 2 * t);
     let restW = 0;
     const measure = () => { rest.style.width = ''; restW = rest.getBoundingClientRect().width; };
-    const target = () => clamp(scrollY / (hero.offsetHeight * .35), 0, 1);
+    const target = () => (onView('top') ? 0 : 1);
     let p = target(), v = 0, raf = 0;
     const paint = () => {
       if (!restW) measure();
@@ -305,7 +308,7 @@
       paint();
       raf = Math.abs(t - p) > .001 || Math.abs(v) > .001 ? requestAnimationFrame(tick) : 0;
     };
-    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+    document.addEventListener('view:change', () => { if (!raf) raf = requestAnimationFrame(tick); });
     addEventListener('resize', () => { measure(); paint(); });
     document.fonts.ready.then(() => { measure(); paint(); });
     paint();
@@ -347,39 +350,60 @@
   /* ——— Navigation ——— */
 
   function nav() {
-    // The bar never hides; it only takes the ground of whatever section sits under it.
+    // the bar takes the ground of the page under it
     const bar = document.querySelector('.nav');
-    const stone = document.querySelector('.path');
-    const contact = document.querySelector('.contact');
-    const under = (el) => {
-      const r = el.getBoundingClientRect(), y = bar.offsetHeight * .6;
-      return r.top < y && r.bottom > y;
-    };
     const update = () => {
-      bar.classList.toggle('on-stone', under(stone));
-      bar.classList.toggle('on-dark', under(contact));
+      bar.classList.toggle('on-stone', onView('trayectoria'));
+      bar.classList.toggle('on-dark', onView('contacto'));
+      document.querySelectorAll('.nav__links a').forEach((a) => {
+        const on = onView(a.getAttribute('href').slice(1));
+        if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      });
     };
-    addEventListener('scroll', update, { passive: true });
+    document.addEventListener('view:change', update);
     update();
   }
+
 
   /* ——— Entrances ——— */
 
   function rise() {
     const groups = new Map();
     document.querySelectorAll('[data-rise]').forEach((el) => {
-      const sec = el.closest('section, footer');
-      const n = groups.get(sec) || 0;
+      const page = el.closest('.view');
+      const n = groups.get(page) || 0;
       el.style.setProperty('--i', n);
-      groups.set(sec, n + 1);
+      groups.set(page, n + 1);
     });
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
-      });
-    }, { threshold: .12, rootMargin: '0px 0px -6% 0px' });
-    document.querySelectorAll('[data-rise]').forEach((el) => io.observe(el));
+    // each time a page opens, its parts rise in again, one after another
+    document.addEventListener('view:change', () => {
+      const page = document.querySelector('.view.is-active');
+      const parts = page ? [...page.querySelectorAll('[data-rise]')] : [];
+      parts.forEach((el) => el.classList.remove('is-in'));
+      requestAnimationFrame(() => requestAnimationFrame(() => parts.forEach((el) => el.classList.add('is-in'))));
+    });
   }
+
+  /* ——— Pages: one screen each, chosen by the address; no page ever scrolls on a desktop ——— */
+
+  function views() {
+    const pages = [...document.querySelectorAll('.view')];
+    const show = () => {
+      const name = location.hash.slice(1) || 'top';
+      const page = pages.find((p) => p.dataset.view === name) || pages[0];
+      document.documentElement.dataset.view = page.dataset.view;
+      pages.forEach((p) => {
+        const on = p === page;
+        p.classList.toggle('is-active', on);
+        p.inert = !on; // hidden pages cannot be tabbed into or read out
+        if (on) p.scrollTop = 0;
+      });
+      document.dispatchEvent(new Event('view:change'));
+    };
+    addEventListener('hashchange', show);
+    show();
+  }
+
 
   /* ——— Word field: a head in profile made of vocabulary, words lighting up in bold ——— */
 
@@ -454,10 +478,8 @@
     if (reduced) {
       for (let i = 0; i < 24; i++) pick(words).classList.add('is-bold');
     } else {
-      let on = false;
-      new IntersectionObserver(([e]) => { on = e.isIntersecting; }).observe(field);
       setInterval(() => {
-        if (!on || !words.length) return;
+        if (!onView('sobre-mi') || !words.length) return;
         for (let k = 0; k < 3; k++) {
           const w = pick(words);
           w.classList.add('is-bold');
@@ -492,14 +514,12 @@
       projects.forEach((p, k) => p.classList.toggle('is-active', k === i));
       plates.forEach((p, k) => p.classList.toggle('is-on', k === i));
     };
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => { if (e.isIntersecting) setActive(projects.indexOf(e.target)); });
-    }, { rootMargin: '-48% 0px -48% 0px' });
     projects.forEach((p, i) => {
-      io.observe(p);
       p.addEventListener('pointerenter', () => setActive(i));
       p.addEventListener('focusin', () => setActive(i));
+      p.addEventListener('click', () => setActive(i));
     });
+    setActive(0);
   }
 
   /* ——— Path: a calendar plate, red squares and an ink blot spreading from now ——— */
@@ -584,11 +604,8 @@
       g.globalAlpha = 1;
     };
 
-    let ticking = false;
+    let p = 0, run = 0;
     const update = () => {
-      ticking = false;
-      const r = section.getBoundingClientRect();
-      const p = clamp((innerHeight * .8 - r.top) / (r.height * .75), 0, 1);
       items.forEach((li, i) => {
         const on = reduced || p > (i + .5) / (items.length + 1.5);
         li.classList.toggle('is-on', on);
@@ -597,7 +614,20 @@
       nowCell.classList.toggle('is-hot', items[items.length - 1].classList.contains('is-on'));
       drawInk(reduced ? 1 : clamp((p - .45) / .5, 0, 1));
     };
-    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    // opening the page plays the four years through: the squares fill in order, then the stain spreads
+    document.addEventListener('view:change', () => {
+      cancelAnimationFrame(run);
+      p = 0;
+      if (!onView('trayectoria')) { update(); return; }
+      if (reduced) { p = 1; update(); return; }
+      const t0 = performance.now();
+      const step = (t) => {
+        p = Math.min(1, (t - t0) / 2600);
+        update();
+        if (p < 1) run = requestAnimationFrame(step);
+      };
+      run = requestAnimationFrame(step);
+    });
     addEventListener('resize', update);
     update();
   }
@@ -636,7 +666,7 @@
 
     if (reduced) { drawStars(0); return; }
 
-    visibleLoop(footer, (dt) => drawStars(dt));
+    visibleLoop(footer, (dt) => { if (onView('contacto')) drawStars(dt); });
   }
 
   /* ——— Definitions: each underlined term opens an index card from an old dictionary ——— */
@@ -734,6 +764,7 @@
       if (!card.contains(e.target)) close(false);
     });
     document.addEventListener('lang:change', () => close(false));
+    document.addEventListener('view:change', () => close(false));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(true); });
     addEventListener('resize', place);
   }
@@ -804,7 +835,7 @@
   function light() {
     // the light is set on the few things that cast a moving shadow, not on the root: a root variable
     // would make the browser restyle every element of the page on every frame the mouse moves
-    const lit = [...document.querySelectorAll('.work__plates .plate, .plate--inline, .btn, .thought img, .definition')];
+    const lit = [...document.querySelectorAll('.work__plates .plate, .plate--inline, .btn, .definition')];
     let tx = LIGHT.x, ty = LIGHT.y, raf = 0, skip = false;
     const paint = () => {
       // shadows only need to keep up with the eye, not the display: repaint them every other frame
@@ -839,14 +870,11 @@
     const small = [...document.querySelectorAll('#ink-sm .ink-noise')];
     const seeds = (list) => list.map((n) => Number(n.getAttribute('seed')));
     const bigSeeds = seeds(big), smallSeeds = seeds(small);
-    let bigOn = 0;
-    const watch = new IntersectionObserver((entries) => entries.forEach((e) => { bigOn += e.isIntersecting ? 1 : -1; bigOn = Math.max(0, bigOn); }));
-    document.querySelectorAll('.mark, .contact__braces').forEach((el) => watch.observe(el));
     let frame = 0;
     setInterval(() => {
       if (document.hidden) return;
       frame = (frame + 1) % 3;
-      if (bigOn) big.forEach((n, i) => n.setAttribute('seed', bigSeeds[i] + frame * 11));
+      if (onView('top') || onView('contacto')) big.forEach((n, i) => n.setAttribute('seed', bigSeeds[i] + frame * 11));
       small.forEach((n, i) => n.setAttribute('seed', smallSeeds[i] + frame * 11));
     }, 125);
   }
@@ -864,4 +892,5 @@
   work();
   path();
   contact();
+  views();
 })();

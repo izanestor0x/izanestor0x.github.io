@@ -79,7 +79,6 @@ html[data-theme="dark"] {
 html[data-theme="dark"] .btn { color: var(--paper); }
 html, body { transition: background-color .5s var(--ease-in-out), color .5s var(--ease-in-out); }
 .work__plates .plate, .plate--inline { box-shadow: calc(var(--lx) * 16px) calc(var(--ly) * 18px + 12px) 26px -10px rgb(var(--shade) / .42); }
-.thought img { filter: drop-shadow(calc(var(--lx) * 8px) calc(var(--ly) * 10px + 3px) 5px rgb(var(--shade) / .28)); }
 .btn { box-shadow: calc(var(--lx) * 4px) calc(var(--ly) * 5px + 3px) 10px -4px rgb(var(--shade) / .35); }
 .btn:hover { box-shadow: calc(var(--lx) * 8px) calc(var(--ly) * 10px + 6px) 18px -6px rgb(var(--shade) / .4); }
 .definition { box-shadow: calc(var(--lx) * 14px) calc(var(--ly) * 18px + 14px) 44px -22px rgb(var(--shade) / .45), 0 2px 6px rgb(var(--shade) / .08); }
@@ -251,6 +250,7 @@ html, body { transition: background-color .5s var(--ease-in-out), color .5s var(
 .nav__links a { font-size: 15px; font-weight: 500; text-decoration: none; font-variation-settings: 'wdth' 104; transition: color .2s; }
 .nav__links a:hover { color: var(--clay-deep); }
 .nav__cta { border-bottom: 1.5px solid currentColor; padding-bottom: 2px; }
+.nav__links a[aria-current="page"] { color: var(--clay); }
 
 /* ——— Intro cuts ——— */
 .intro { display: none; }
@@ -581,27 +581,6 @@ html:not(.js) .mark__rest, html:not(.js) .mark__bar { display: none; }
 .definition.is-open .entry:nth-child(2) { transition-delay: .2s; }
 .definition.is-open .entry:nth-child(3) { transition-delay: .28s; }
 
-/* ——— Thought: the one centred moment ——— */
-.thought {
-  max-width: var(--max);
-  margin: var(--section) auto 0;
-  padding: 0 var(--gutter);
-  display: grid;
-  justify-items: center;
-  gap: 28px;
-  text-align: center;
-}
-.thought img { width: clamp(90px, 9vw, 130px); height: auto; }
-.thought blockquote { margin: 0; }
-.thought p {
-  margin: 0;
-  font-size: clamp(26px, 2.5vw, 36px);
-  line-height: 1.2;
-  font-weight: 300;
-  letter-spacing: -.012em;
-  max-width: 21ch;
-}
-
 /* ——— Path (calendar) ——— */
 .path {
   margin-top: var(--section);
@@ -730,10 +709,91 @@ html:not(.js) .mark__rest, html:not(.js) .mark__bar { display: none; }
 .js [data-rise] { opacity: 0; transform: translateY(26px); transition: opacity .9s var(--ease-out), transform .9s var(--ease-out); transition-delay: calc(var(--i, 0) * 80ms); }
 .js [data-rise].is-in { opacity: 1; transform: none; }
 
+/* ——— Pages: five one-screen pages laid on top of each other; the address picks the one that shows ——— */
+html, body { height: 100%; overflow: hidden; }
+.view {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  max-width: none;
+  padding: 92px max(var(--gutter), calc((100vw - var(--max)) / 2)) 40px;
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .55s var(--ease-out), transform .7s var(--ease-out), visibility 0s .55s;
+}
+.view.is-active {
+  z-index: 2;
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition: opacity .55s var(--ease-out) .08s, transform .7s var(--ease-out) .08s;
+}
+.view .h2 { font-size: clamp(40px, 4.6vw, 76px); }
+.hero.view { padding: 120px var(--gutter) 96px; }
+
+/* about: the text and the head of words side by side, the head sized to the height */
+.about.view { align-content: center; }
+.about .statement { font-size: clamp(21px, 1.8vw, 28px); }
+.about__text { gap: 22px; }
+.about .body { font-size: 17px; }
+.about__field { width: min(100%, calc(100svh - 170px)); justify-self: center; }
+
+/* work: an index of names on the left, the chosen one opens with its plate on the right */
+.work.view { display: grid; grid-template-rows: auto 1fr; align-content: center; gap: clamp(20px, 3vh, 40px); }
+.work__title { margin: 0; }
+.work__grid { align-items: center; }
+.project { padding: 10px 0; cursor: pointer; }
+.project + .project { padding-top: 10px; }
+.project__name { font-size: clamp(26px, 2.6vw, 40px); }
+.project:not(.is-active) > :not(.project__name) { display: none; }
+.project.is-active { gap: 10px; padding-bottom: 18px; }
+.project__epigraph { font-size: clamp(17px, 1.3vw, 20px); }
+.project__desc { font-size: 16px; }
+.work__stage { position: static; }
+.work__plates { height: calc(100svh - 230px); aspect-ratio: auto; width: min(100%, calc((100svh - 230px) * .8)); margin-left: auto; }
+.work__list:has(.project.is-active) .project:not(.is-active) { opacity: .42; }
+.project:not(.is-active):hover { opacity: .8; }
+
+/* timeline: head above, calendar and milestones side by side */
+.path.view { display: grid; align-content: center; }
+.path__head { margin-bottom: clamp(24px, 4vh, 48px); }
+.path .body { font-size: 17px; }
+.calendar { position: static; }
+.milestones { gap: 14px; }
+.milestones li { font-size: 16px; }
+
+/* contact: the invitation and the braces, the credits at the foot */
+.contact.view { display: grid; grid-template-rows: 1fr auto; align-items: center; }
+.contact .credits { margin: 0 auto; font-size: 13px; }
+
+/* short screens (small laptops): everything a little tighter so each page still fits */
+@media (max-height: 820px) and (min-width: 900px) {
+  .view { padding-top: 78px; padding-bottom: 24px; }
+  .view .h2 { font-size: clamp(36px, 7vh, 64px); }
+  .about__text { gap: 14px; }
+  .about .statement { font-size: clamp(19px, 3.2vh, 26px); }
+  .about .body { font-size: 15.5px; line-height: 1.45; }
+  .facts { gap: 6px; margin-top: 0; }
+  .facts dt { padding-top: 2px; }
+  .work__plates { height: calc(100svh - 190px); width: min(100%, calc((100svh - 190px) * .8)); }
+  .project__desc { font-size: 15px; }
+}
+
 /* ——— Phone ——— */
 @media (max-width: 899px) {
   body { font-size: 18px; }
-  .nav__links li:not(:last-child) { display: none; }
+  /* pages need every link on a phone: they move to a bar along the bottom, within reach of the thumb */
+  .nav > nav {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    padding: 18px 16px calc(14px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--nav-ground) 62%, transparent);
+  }
+  .nav__links { justify-content: space-between; gap: 8px; }
+  .nav__links a { font-size: 14px; padding: 8px 2px; }
   .about, .work__grid, .path__head, .path__body, .contact__inner { grid-template-columns: minmax(0, 1fr); }
   .wordfield { max-width: 520px; margin: 0 auto; font-size: 7.5px; }
   .work__stage { display: none; }
@@ -745,12 +805,18 @@ html:not(.js) .mark__rest, html:not(.js) .mark__bar { display: none; }
   .calendar { position: static; }
   .facts div, .milestones li { grid-template-columns: 5.6em 1fr; }
   .hero__caption { left: 0; right: 0; text-align: center; }
+  .view { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 84px 16px 96px; }
+  .about.view, .work.view, .path.view, .contact.view { align-content: start; }
+  .about__field { width: 100%; }
+  .work__plates { display: none; }
+  .project:not(.is-active) .plate--inline { display: none; }
   .contact__braces { order: -1; font-size: 120px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .js [data-rise], .js [data-hero-late] { opacity: 1; transform: none; transition: none; }
+  .view { transition: none; transform: none; }
   .mark__glyph.is-stripe { animation: none; -webkit-mask-image: none; mask-image: none; }
   .work__plates .plate img { transition: none; transform: none; }
   .cell__mark { transition: none; }

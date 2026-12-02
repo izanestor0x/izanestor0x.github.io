@@ -48,7 +48,6 @@
           <div><dt>Hours</dt><dd>Afternoon shift or part-time</dd></div>
           <div><dt>Languages</dt><dd>Catalan (C1) and Spanish native, English B1</dd></div>
         `,
-    thought: 'What works goes unnoticed. That’s why I learned to care for what can’t be seen.',
     'work.title': 'Work',
     'p0.alt': 'Watercolour of mushrooms on moss by Mary Vaux Walcott, 1880',
     'p0.epi': 'Opening a site to the world without opening a single door.',
@@ -124,7 +123,6 @@
           <div><dt>Horari</dt><dd>Torn de tarda o mitja jornada</dd></div>
           <div><dt>Idiomes</dt><dd>Català (C1) i castellà natius, anglès B1</dd></div>
         `,
-    thought: 'El que funciona no es nota. Per això vaig aprendre a cuidar el que no es veu.',
     'work.title': 'Treball',
     'p0.alt': 'Aquarel·la de bolets sobre molsa de Mary Vaux Walcott, 1880',
     'p0.epi': 'Obrir un lloc al món sense obrir ni una sola porta.',
