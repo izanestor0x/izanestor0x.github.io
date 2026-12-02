@@ -1,0 +1,32 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "instrument sans",
+        "createdAt": "2026-12-02T09:22:58.722Z",
+        "reason": "Claude: closest free match to the PDF's sans face, chosen to mirror the FiveBits report the user asked to reproduce"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "docs.css"
+        ],
+        "createdAt": "2026-12-02T09:22:58.734Z",
+        "reason": "Claude: the remaining side border is the tunnel connector line in the architecture diagram, not a card accent"
+      },
+      {
+        "rule": "tight-leading",
+        "value": "*",
+        "files": [
+          "fivebits.html"
+        ],
+        "createdAt": "2026-12-02T09:22:58.746Z",
+        "reason": "Claude: 1.15 leading is on serif display headings only; body text is 1.6"
+      }
+    ]
+  }
+}
