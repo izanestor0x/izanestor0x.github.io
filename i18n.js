@@ -11,13 +11,11 @@
     en: `© 2026 Izan Estor Quero. Public-domain plates:
       <a href="https://www.artic.edu/artworks/18642">“A Moth, Butterflies, and Bees”</a>, <a href="https://www.artic.edu/artworks/160091">“Five Butterflies and a Moth”</a> and <a href="https://www.artic.edu/artworks/18637">“Three Caterpillars, a Moth, and Four Butterflies”</a>, Wenceslaus Hollar, c. 1644, CC0, Art Institute of Chicago;
       <a href="https://commons.wikimedia.org/wiki/File:Studieblad_met_paddestoelen,_de_Amanita_Rubescens_en_de_Marasmius_Rotula,_RP-T-1944-82.jpg">“Studieblad met paddestoelen”</a>, Rijksmuseum, CC0, via Wikimedia Commons;
-      <a href="https://commons.wikimedia.org/wiki/File:Mary_Vaux_Walcott_-_(Untitled-Study_of_Mushrooms)_-_1970.355.215_-_Smithsonian_American_Art_Museum.jpg">“Study of Mushrooms”</a>, Mary Vaux Walcott, public domain, via Wikimedia Commons;
       <a href="https://www.artic.edu/artworks/125577">“Fern Study”, Hatton Fern Album</a>, c. 1850, CC0, Art Institute of Chicago;
       <a href="https://commons.wikimedia.org/wiki/File:Nautilus_by_Edward_Weston.jpg">“Nautilus”</a>, Edward Weston, 1927, public domain, via Wikimedia Commons.`,
     ca: `© 2026 Izan Estor Quero. Làmines de domini públic:
       <a href="https://www.artic.edu/artworks/18642">“A Moth, Butterflies, and Bees”</a>, <a href="https://www.artic.edu/artworks/160091">“Five Butterflies and a Moth”</a> i <a href="https://www.artic.edu/artworks/18637">“Three Caterpillars, a Moth, and Four Butterflies”</a>, Wenceslaus Hollar, c. 1644, CC0, Art Institute of Chicago;
       <a href="https://commons.wikimedia.org/wiki/File:Studieblad_met_paddestoelen,_de_Amanita_Rubescens_en_de_Marasmius_Rotula,_RP-T-1944-82.jpg">“Studieblad met paddestoelen”</a>, Rijksmuseum, CC0, via Wikimedia Commons;
-      <a href="https://commons.wikimedia.org/wiki/File:Mary_Vaux_Walcott_-_(Untitled-Study_of_Mushrooms)_-_1970.355.215_-_Smithsonian_American_Art_Museum.jpg">“Study of Mushrooms”</a>, Mary Vaux Walcott, domini públic, via Wikimedia Commons;
       <a href="https://www.artic.edu/artworks/125577">“Fern Study”, Hatton Fern Album</a>, c. 1850, CC0, Art Institute of Chicago;
       <a href="https://commons.wikimedia.org/wiki/File:Nautilus_by_Edward_Weston.jpg">“Nautilus”</a>, Edward Weston, 1927, domini públic, via Wikimedia Commons.`,
   };
@@ -49,7 +47,7 @@
           <div><dt>Languages</dt><dd>Catalan (C1) and Spanish native, English B1</dd></div>
         `,
     'work.title': 'Work',
-    'p0.alt': 'Watercolour of mushrooms on moss by Mary Vaux Walcott, 1880',
+    'p0.alt': 'FiveBits logo: a moss-covered stone S with a sparrow perched on top, in ink on paper',
     'p0.epi': 'Opening a site to the world without opening a single door.',
     'p0.desc': 'The new website of Institut Vidal i Barraquer, built as a team. I was in charge of the server and the infrastructure: Linux with Apache, MariaDB and PHP, WordPress Multisite with wildcard subdomains, published through Cloudflare Tunnel and protected with Zero Trust. I also wrote a plugin to sync posts between sites.',
     'p0.link': 'Read the documentation',
@@ -72,7 +70,7 @@
     'p4.epi': 'A qubit doesn’t choose until someone looks.',
     'p4.desc': 'My next project: understanding a qubit from scratch, from the Bloch sphere to a first circuit that entangles two qubits, and running it on a quantum simulator.',
     'p4.meta': 'Quantum computing · Qiskit · Next',
-    cap0: 'Study of mushrooms, Mary Vaux Walcott, 1880. Like mycelium, infrastructure lives underground.',
+    cap0: 'FiveBits. A stone S and a sparrow: things built to last.',
     cap1: 'Nautilus, Edward Weston, 1927. Separate chambers, a single shell.',
     cap2: 'Fern cyanotype, Hatton album, c. 1850. What remains when something passes through light.',
     cap3: 'Plate I. The Fibonacci spiral and the golden ratio.',
@@ -124,7 +122,7 @@
           <div><dt>Idiomes</dt><dd>Català (C1) i castellà natius, anglès B1</dd></div>
         `,
     'work.title': 'Treball',
-    'p0.alt': 'Aquarel·la de bolets sobre molsa de Mary Vaux Walcott, 1880',
+    'p0.alt': 'Logo de FiveBits: una S de pedra coberta de molsa amb un pardal a sobre, en tinta sobre paper',
     'p0.epi': 'Obrir un lloc al món sense obrir ni una sola porta.',
     'p0.desc': 'El nou portal web de l’Institut Vidal i Barraquer, fet en equip. Em vaig encarregar del servidor i la infraestructura: Linux amb Apache, MariaDB i PHP, WordPress Multisite amb subdominis comodí, publicat amb Cloudflare Tunnel i protegit amb Zero Trust. També vaig escriure un plugin per sincronitzar entrades entre llocs.',
     'p0.link': 'Llegeix la documentació',
@@ -147,7 +145,7 @@
     'p4.epi': 'Un qúbit no tria fins que algú el mira.',
     'p4.desc': 'El meu proper projecte: entendre un qúbit des de zero, de l’esfera de Bloch a un primer circuit que entrellaci dos qúbits, i executar-lo en un simulador quàntic.',
     'p4.meta': 'Computació quàntica · Qiskit · El següent',
-    cap0: 'Estudi de bolets, Mary Vaux Walcott, 1880. Com el miceli, la infraestructura viu sota terra.',
+    cap0: 'FiveBits. Una S de pedra i un pardal: el que es construeix per durar.',
     cap1: 'Nàutil, Edward Weston, 1927. Cambres separades, una sola petxina.',
     cap2: 'Cianotípia de falguera, àlbum Hatton, c. 1850. El que queda quan una cosa passa per la llum.',
     cap3: 'Làm. I. L’espiral de Fibonacci i la proporció àuria.',
