@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FiveBits — Server &amp; Cloudflare Infrastructure · Izan Estor Quero</title>
+  <meta name="description" content="How FiveBits, a WordPress Multisite on a home laptop, was published with no open ports, end-to-end TLS and Zero Trust access. Documentation by Izan Estor Quero.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..600;1,400&family=JetBrains+Mono:wght@400&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="docs.css">
+</head>
+<body>
+
+  <header class="top">
+    <a class="top__back" href="index.html#trabajo">← Portfolio</a>
+    <span class="top__title">FiveBits · Infrastructure</span>
+    <a class="top__pdf" href="assets/docs/FiveBits_Server_Cloudflare_Infrastructure.pdf" download>Download PDF</a>
+    <button class="top__menu" type="button" aria-expanded="false" aria-controls="toc">Contents</button>
+  </header>
+
+  <nav class="toc" id="toc" aria-label="Contents">
+    <ol>
+      <li><a href="#overview">Overview</a>
+        <ol>
+          <li><a href="#old-site">Why the old site had to go</a></li>
+          <li><a href="#outcomes">Key outcomes</a></li>
+          <li><a href="#architecture">Architecture at a glance</a></li>
+        </ol>
+      </li>
+      <li><a href="#stack">Server stack</a>
+        <ol>
+          <li><a href="#lamp">LAMP installation</a></li>
+          <li><a href="#multisite">WordPress Multisite</a></li>
+          <li><a href="#vhosts">Apache Virtual Hosts</a></li>
+        </ol>
+      </li>
+      <li><a href="#dns">Cloudflare DNS and subdomains</a></li>
+      <li><a href="#tunnel">Cloudflare Tunnel</a>
+        <ol>
+          <li><a href="#home-hosting">The problem with hosting at home</a></li>
+          <li><a href="#how-tunnel">How the tunnel works</a></li>
+          <li><a href="#tunnel-security">Security benefit</a></li>
+        </ol>
+      </li>
+      <li><a href="#zero-trust">Zero Trust with Cloudflare Access</a>
+        <ol>
+          <li><a href="#access">How access is granted</a></li>
+          <li><a href="#protected">What is protected</a></li>
+        </ol>
+      </li>
+      <li><a href="#tls">TLS: SSL Full Strict</a>
+        <ol>
+          <li><a href="#redirect-loop">Fixing the redirect loop</a></li>
+        </ol>
+      </li>
+      <li><a href="#email">Email with no mail server</a>
+        <ol>
+          <li><a href="#receiving">Receiving: Email Routing</a></li>
+          <li><a href="#sending">Sending: Resend and WP Mail SMTP</a></li>
+        </ol>
+      </li>
+      <li><a href="#cache">Caching and performance</a>
+        <ol>
+          <li><a href="#cache-rules">Cache exception rules</a></li>
+        </ol>
+      </li>
+      <li><a href="#plugins">WordPress plugins</a>
+        <ol>
+          <li><a href="#auto-copiar">Custom plugin: Auto-Copiar Posts</a></li>
+        </ol>
+      </li>
+      <li><a href="#contact">Contact page and FiveBot</a>
+        <ol>
+          <li><a href="#form">The contact form</a></li>
+          <li><a href="#double">Double notification</a></li>
+          <li><a href="#fivebot">FiveBot: the AI assistant</a></li>
+        </ol>
+      </li>
+      <li><a href="#teachers">Teacher portal</a></li>
+      <li><a href="#remote">Remote administration</a>
+        <ol>
+          <li><a href="#ssh">SSH terminal in the browser</a></li>
+          <li><a href="#filebrowser">Web file explorer</a></li>
+          <li><a href="#perimeter">Double perimeter protection</a></li>
+        </ol>
+      </li>
+      <li><a href="#results">Results and lessons learned</a>
+        <ol>
+          <li><a href="#worked">What worked well</a></li>
+          <li><a href="#problems">Problems solved along the way</a></li>
+          <li><a href="#improvements">Possible improvements</a></li>
+        </ol>
+      </li>
+    </ol>
+  </nav>
+
+  <main class="doc">
+    <h1>FiveBits — Server &amp; Cloudflare Infrastructure</h1>
+    <p class="byline"><span class="chip">Dec 2, 2026</span> · <span class="chip">Izan Estor</span></p>
+
+    <h2 id="overview">Overview</h2>
+    <p>A self-hosted WordPress Multisite, running on a home laptop, was published to the internet at fivebits.site with no open router ports, end-to-end TLS and Zero Trust access control — at zero infrastructure cost.</p>
+    <p>This document covers the server and network infrastructure of <strong>FiveBits</strong>, the final team project of the CFGM in Microcomputer Systems and Networks (SMX) at Institut Francesc Vidal i Barraquer, Tarragona (2025–2026). The project replaced the institute’s ageing Joomla-based website with a modern WordPress Multisite portal.</p>
+    <p><strong>My role.</strong> This documentation describes the parts I (Izan Estor Quero) was responsible for: server installation, WordPress Multisite and plugin configuration, the full Cloudflare layer (DNS, Tunnel, Zero Trust, TLS, email, caching), remote administration tools, and the custom <em>Auto-Copiar Posts</em> plugin. The library management app and the WordPress theme were built by other team members and are not covered here. The project was built as a team of SMX students and is shared here as part of my portfolio.</p>
+
+    <h3 id="old-site">Why the old site had to go</h3>
+    <p>The audit of the existing portal (vidalibarraquer.net) found a heterogeneous stack built on outdated versions:</p>
+    <div class="table"><table>
+      <thead><tr><th>Area</th><th>Technology found</th></tr></thead>
+      <tbody>
+        <tr><td>CMS / LMS</td><td>Joomla, Moodle</td></tr>
+        <tr><td>Web server</td><td>Apache HTTP Server 2.4.52, PHP</td></tr>
+        <tr><td>UI frameworks</td><td>Bootstrap 3.3.7, Tailwind CSS, UIKit, Animate.css</td></tr>
+        <tr><td>JavaScript</td><td>jQuery 1.12.4, jQuery Migrate 1.4.1, RequireJS 2.3.7, Svelte, core-js 3.15.0</td></tr>
+        <tr><td>Analytics</td><td>Google Analytics (Universal Analytics)</td></tr>
+      </tbody>
+    </table></div>
+    <p>Outdated libraries such as jQuery 1.12.4 and Bootstrap 3.3.7 are a security risk and make incremental updates difficult. The team proposed a full migration to a LAMP stack with WordPress as the CMS.</p>
+
+    <h3 id="outcomes">Key outcomes</h3>
+    <ul>
+      <li><strong>Public site with zero open ports</strong>, thanks to an outbound Cloudflare Tunnel that also bypasses dynamic IPs and CGNAT.</li>
+      <li><strong>Multiple sites from one install</strong>: the main site plus subdomains such as <code>docents</code>, <code>ai</code> and <code>biblioteca</code>, all managed from one panel.</li>
+      <li><strong>Admin surfaces behind Zero Trust</strong>: <code>wp-admin</code>, a browser-based SSH terminal and a web file browser all require an email one-time PIN.</li>
+      <li><strong>Professional email</strong> at <code>@fivebits.site</code> with no mail server, using Cloudflare Email Routing to receive and Resend to send.</li>
+      <li><strong>A custom plugin</strong> that syncs teachers’ posts from their private portal to the public site automatically.</li>
+    </ul>
+
+    <h3 id="architecture">Architecture at a glance</h3>
+    <figure class="arch">
+      <p class="arch__title">All traffic reaches the laptop through one outbound tunnel</p>
+      <div class="arch__node arch__node--solo">Visitors, teachers and admins</div>
+      <div class="arch__link">HTTPS</div>
+      <div class="arch__group">
+        <p class="arch__label">Cloudflare edge</p>
+        <div class="arch__row arch__row--4">
+          <div class="arch__node"><b>DNS</b><span>fivebits.site and *.fivebits.site</span></div>
+          <div class="arch__node"><b>TLS and cache</b><span>SSL Full (Strict), public pages cached</span></div>
+          <div class="arch__node"><b>Zero Trust Access</b><span>email + one-time PIN for admin, SSH, files</span></div>
+          <div class="arch__node"><b>Email Routing</b><span>soporte@, biblioteca@ to team inboxes</span></div>
+        </div>
+      </div>
+      <div class="arch__link arch__link--tunnel"><b>Cloudflare Tunnel</b> outbound from the laptop, zero open router ports</div>
+      <div class="arch__group arch__group--home">
+        <p class="arch__label">Home laptop, Linux server</p>
+        <div class="arch__node arch__node--solo arch__node--key">cloudflared (system service)</div>
+        <div class="arch__row arch__row--3">
+          <div class="arch__node"><b>Apache + WordPress</b><span>Multisite; Virtual Hosts route every hostname</span></div>
+          <div class="arch__node"><b>SSH terminal</b><span>ssh.fivebits.site, port 22 stays closed</span></div>
+          <div class="arch__node"><b>Filebrowser</b><span>archivos.fivebits.site, replaces FTP</span></div>
+        </div>
+        <div class="arch__row arch__row--3">
+          <div class="arch__node"><b>MariaDB + Redis</b><span>database and object cache</span></div>
+        </div>
+      </div>
+      <figcaption>FiveBits architecture · Cloudflare edge, tunnel and home server</figcaption>
+    </figure>
+    <p>Every request passes through Cloudflare first; the laptop only talks to Cloudflare through its own outbound tunnel, which then hands traffic to Apache, the SSH terminal or Filebrowser.</p>
+
+    <h2 id="stack">Server stack: LAMP, WordPress Multisite and Virtual Hosts</h2>
+    <p>The whole portal runs on one Linux machine (Debian/Ubuntu) with Apache, MariaDB and PHP, serving every subdomain from a single WordPress Multisite install.</p>
+    <div class="table"><table>
+      <thead><tr><th>Component</th><th>Role</th><th>Why it was chosen</th></tr></thead>
+      <tbody>
+        <tr><td>Linux (Debian/Ubuntu)</td><td>Operating system</td><td>Stable, widely used, free of licence costs</td></tr>
+        <tr><td>Apache</td><td>Web server</td><td>Mature Virtual Host support; fully compatible with WordPress</td></tr>
+        <tr><td>MariaDB</td><td>Database</td><td>MySQL-compatible, recommended in Debian environments</td></tr>
+        <tr><td>PHP + extensions</td><td>Runtime</td><td>Runs WordPress; extensions installed for Apache and MariaDB integration</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 id="lamp">LAMP installation</h3>
+    <p>WordPress was downloaded from the official site as a <code>.tar.gz</code>, deployed into the web root and installed from a client on the LAN (<code>http://10.10.10.20/wordpress</code>). Each team member got their own account: Administrator for members with technical responsibility and Editor for content-focused members, so nobody could change system settings by accident.</p>
+
+    <h3 id="multisite">WordPress Multisite</h3>
+    <p>Multisite was enabled by editing <code>wp-config.php</code> and <code>.htaccess</code>. It gives the project:</p>
+    <ul>
+      <li><strong>Several independent sites under one domain</strong> — <code>fivebits.site</code> as the main site, with subdomains such as <code>ai.fivebits.site</code> and <code>biblioteca.fivebits.site</code>.</li>
+      <li><strong>One admin panel</strong> with a single login for the whole network.</li>
+      <li><strong>Plugins and themes installed once</strong> and available to every site.</li>
+      <li><strong>One update for everything</strong> — updating WordPress updates the whole network at the same time.</li>
+    </ul>
+
+    <h3 id="vhosts">Apache Virtual Hosts</h3>
+    <p>Virtual Hosts are defined in an Apache config file (<code>sites.conf</code>). They act as the “traffic controller” of the server:</p>
+    <ul>
+      <li><strong>Routing by hostname.</strong> When a request for <code>ai.fivebits.site</code> or <code>biblioteca.fivebits.site</code> arrives, Apache reads the host header and sends it to the right folder.</li>
+      <li><strong>Wildcard subdomains.</strong> A <code>*.fivebits.site</code> alias accepts any new subdomain in advance, so creating a new site in Multisite needs no server change.</li>
+      <li><strong>Separate logs per domain.</strong> Each site keeps its own access and error logs, which keeps troubleshooting organised.</li>
+      <li><strong>Room to grow.</strong> A completely different project (another domain) could run on the same machine without interfering.</li>
+    </ul>
+
+    <h2 id="dns">Cloudflare DNS and subdomains</h2>
+    <p>Cloudflare is the single control point for all traffic: the domain’s nameservers were moved to Cloudflare, and every subdomain’s DNS record is created there before the site exists.</p>
+    <ul>
+      <li><strong>Delegating the domain.</strong> The nameservers of <code>fivebits.site</code> were changed at the original registrar to point to Cloudflare. From then on, all routing rules live in one dashboard.</li>
+      <li><strong>DNS first, site second.</strong> Before a new site is created in Multisite, its record (type A or CNAME) is created in Cloudflare — for example <code>ai.fivebits.site</code> or <code>biblioteca.fivebits.site</code>. Traffic already knows how to reach the server before the site is built.</li>
+      <li><strong>Email and verification records.</strong> The same zone also holds the MX and TXT records for Email Routing and the SPF and DKIM records for Resend (see <a href="#email">Email</a> below).</li>
+    </ul>
+    <div class="table"><table>
+      <thead><tr><th>Hostname</th><th>Purpose</th><th>Protection</th></tr></thead>
+      <tbody>
+        <tr><td><code>fivebits.site</code></td><td>Main public site of the institute</td><td>Public; wp-admin behind Zero Trust</td></tr>
+        <tr><td><code>docents.fivebits.site</code></td><td>Private teacher portal</td><td>Login required (frontend only)</td></tr>
+        <tr><td><code>ai.fivebits.site</code></td><td>FiveBot AI assistant</td><td>Public</td></tr>
+        <tr><td><code>biblioteca.fivebits.site</code></td><td>Library subsite</td><td>Public</td></tr>
+        <tr><td><code>ssh.fivebits.site</code></td><td>Browser-based SSH terminal</td><td>Zero Trust (email + OTP)</td></tr>
+        <tr><td><code>archivos.fivebits.site</code></td><td>Web file browser (Filebrowser)</td><td>Zero Trust (email + OTP)</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="tunnel">Cloudflare Tunnel: publishing a home server with no open ports</h2>
+    <p>The server reaches out to Cloudflare instead of waiting for incoming connections, so the router needed zero open ports and the laptop stays invisible to internet scanners.</p>
+
+    <h3 id="home-hosting">The problem with hosting at home</h3>
+    <p>Hosting on a home connection normally means fighting three things at once:</p>
+    <ol>
+      <li><strong>Port forwarding</strong> — opening ports 80 and 443 on the ISP’s router.</li>
+      <li><strong>Dynamic public IP</strong> — the address changes from time to time, which usually requires a dynamic DNS (DDNS) service.</li>
+      <li><strong>CGNAT</strong> — some ISPs place customers behind a shared address, which makes inbound connections impossible.</li>
+    </ol>
+
+    <h3 id="how-tunnel">How the tunnel works</h3>
+    <ul>
+      <li><strong>Outbound connection.</strong> The <code>cloudflared</code> daemon runs on the laptop and opens an encrypted connection out to Cloudflare. No inbound connection is ever accepted.</li>
+      <li><strong>One tunnel, every subdomain.</strong> In the Zero Trust dashboard, Public Hostnames route <code>fivebits.site</code> and the wildcard <code>*.fivebits.site</code> through the tunnel to Apache on port 443. Once traffic leaves the tunnel, Apache’s Virtual Hosts send it to the correct WordPress folder.</li>
+      <li><strong>IP no longer matters.</strong> Cloudflare only needs <code>cloudflared</code> to be running and connected. Dynamic IPs and CGNAT stop being a problem, and no DDNS service is needed.</li>
+      <li><strong>Self-healing.</strong> <code>cloudflared</code> is installed as an operating-system service. After a power cut, an internet drop or a reboot, the tunnel comes back on its own in the background, with no manual action.</li>
+    </ul>
+
+    <h3 id="tunnel-security">Security benefit</h3>
+    <p>Because nothing listens on the public side of the router, an attacker scanning the internet never finds the laptop. Every request hits Cloudflare first, which also protects the other devices on the home network.</p>
+
+    <h2 id="zero-trust">Zero Trust security with Cloudflare Access</h2>
+    <p>Every administrative surface is blocked by default: Cloudflare only lets a visitor reach the login screen after it has verified an allow-listed email with a one-time PIN.</p>
+
+    <h3 id="access">How access is granted</h3>
+    <ol>
+      <li>A visitor opens a protected URL (the WordPress admin, <code>ssh.fivebits.site</code> or <code>archivos.fivebits.site</code>).</li>
+      <li>Cloudflare intercepts the request at its edge and shows a lock screen asking for an email address.</li>
+      <li>If the email is on the allow list in the <em>Access Policy</em>, Cloudflare sends a temporary PIN (one-time password) to it.</li>
+      <li>Only after the PIN is entered does the request pass through to the real login (WordPress, SSH or Filebrowser).</li>
+    </ol>
+    <p>Anyone else never even sees the application’s login page.</p>
+
+    <h3 id="protected">What is protected</h3>
+    <div class="table"><table>
+      <thead><tr><th>Resource</th><th>Why it is sensitive</th><th>Layers of protection</th></tr></thead>
+      <tbody>
+        <tr><td>WordPress admin panel</td><td>Full control of the network</td><td>Zero Trust OTP + hidden login URL (WPS Hide Login) + WordPress credentials</td></tr>
+        <tr><td><code>ssh.fivebits.site</code></td><td>Command line on the server</td><td>Zero Trust OTP + server credentials</td></tr>
+        <tr><td><code>archivos.fivebits.site</code></td><td>Whole web file system</td><td>Zero Trust OTP + Filebrowser credentials</td></tr>
+      </tbody>
+    </table></div>
+    <p>The result is defence in depth: even a leaked WordPress or server password is useless without access to an allow-listed inbox.</p>
+
+    <h2 id="tls">TLS: SSL Full Strict with Let’s Encrypt</h2>
+    <p>Traffic is encrypted on both legs — visitor to Cloudflare and Cloudflare to the laptop — using SSL mode <em>Full (Strict)</em> and free Let’s Encrypt certificates that renew themselves.</p>
+    <ul>
+      <li><strong>Full (Strict) mode.</strong> Cloudflare only connects to the origin over HTTPS with a valid certificate, so both legs of the connection are encrypted and verified.</li>
+      <li><strong>Certificates on the laptop.</strong> Certbot was installed on the server to obtain Let’s Encrypt certificates. Because no ports are open, the certificates are validated through DNS with Cloudflare, proving domain ownership without an inbound HTTP challenge.</li>
+      <li><strong>Silent renewal.</strong> An automatic task on the operating system renews the certificates every two months, with no manual work.</li>
+    </ul>
+
+    <h3 id="redirect-loop">Fixing the redirect loop</h3>
+    <p>Combining WordPress Multisite with Cloudflare caused the well-known “Too many redirects” error: WordPress did not realise the request was already HTTPS. The fix was one line in <code>wp-config.php</code>:</p>
+    <pre><code>$_SERVER['HTTPS'] = 'on';</code></pre>
+    <p>This tells WordPress that traffic arrives already secured, which breaks the loop.</p>
+
+    <h2 id="email">Email: corporate addresses with no mail server</h2>
+    <p>The project has working <code>@fivebits.site</code> addresses without running a mail server: Cloudflare Email Routing receives mail and Resend sends it, with SPF and DKIM so messages land in the inbox, not in spam.</p>
+    <div class="table"><table>
+      <thead><tr><th>Direction</th><th>Service</th><th>DNS records</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td>Inbound</td><td>Cloudflare Email Routing</td><td>MX, TXT</td><td>Forwards <code>soporte@</code> and <code>biblioteca@</code> to team members’ personal inboxes</td></tr>
+        <tr><td>Outbound</td><td>Resend (via WP Mail SMTP)</td><td>SPF, DKIM</td><td>Sends WordPress emails from <code>soporte@fivebits.site</code> with a trusted reputation</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 id="receiving">Receiving: Cloudflare Email Routing</h3>
+    <p>Routing rules forward each corporate address to a real inbox. Mail sent to <code>soporte@fivebits.site</code> reaches the support owner’s inbox, and mail to <code>biblioteca@fivebits.site</code> reaches the library owner. Setting this up required adding MX and TXT records to the zone.</p>
+
+    <h3 id="sending">Sending: Resend and WP Mail SMTP</h3>
+    <p>By default WordPress sends email with PHP Mail, which Gmail and Outlook usually mark as spam or block. To avoid that:</p>
+    <ol>
+      <li>WP Mail SMTP was installed to replace PHP Mail.</li>
+      <li>It was connected to Resend using the API credentials Resend generated.</li>
+      <li>The domain was verified in Resend by adding DKIM and SPF records in Cloudflare.</li>
+    </ol>
+    <p>Every email that leaves the Multisite — such as the automatic “We have received your request” reply from the contact form — now goes through Resend’s high-reputation servers and reaches the inbox.</p>
+
+    <h2 id="cache">Caching and performance</h2>
+    <p>Three cache layers work together: Cloudflare serves public pages from its global network, WP Fastest Cache serves static HTML, and Redis keeps database queries in memory — while admin pages and forms are never cached.</p>
+    <div class="table"><table>
+      <thead><tr><th>Layer</th><th>Tool</th><th>What it caches</th><th>Benefit</th></tr></thead>
+      <tbody>
+        <tr><td>Edge</td><td>Cloudflare cache</td><td>Public pages and assets</td><td>Visitors load pages from the nearest Cloudflare location</td></tr>
+        <tr><td>Page</td><td>WP Fastest Cache</td><td>Static HTML versions of dynamic pages; minified CSS/JS and images</td><td>PHP is not run on every request</td></tr>
+        <tr><td>Object</td><td>Redis Object Cache</td><td>Results of database queries</td><td>Fewer database hits, which matters in Multisite where query counts are higher</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 id="cache-rules">Cache exception rules</h3>
+    <p>Cloudflare rules exclude the administration pages and the forms from the cache. When the team works inside the panel, changes appear in real time, and form submissions are never served from a stale copy. External visitors still get the cached public pages at full speed.</p>
+
+    <h2 id="plugins">WordPress plugins</h2>
+    <p>About twenty plugins extend the Multisite, grouped by job, plus one custom plugin written for the project: <em>Auto-Copiar Posts</em>.</p>
+    <div class="table"><table>
+      <thead><tr><th>Category</th><th>Plugin</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>Performance</td><td>Redis Object Cache</td><td>Keeps database query results in memory</td></tr>
+        <tr><td>Performance</td><td>WP Fastest Cache</td><td>Serves static HTML; optimises images, CSS and JS</td></tr>
+        <tr><td>Security</td><td>WPS Hide Login</td><td>Moves the login URL away from /wp-admin to stop brute-force bots</td></tr>
+        <tr><td>Security</td><td>Akismet Anti-spam</td><td>Filters spam comments and form submissions</td></tr>
+        <tr><td>Privacy</td><td>Complianz (GDPR/CCPA)</td><td>Cookie banner, cookie scan and privacy policy for EU rules</td></tr>
+        <tr><td>Privacy / analytics</td><td>WP Full Picture</td><td>Centralises analytics tools, respecting cookie consent</td></tr>
+        <tr><td>Backups</td><td>UpdraftPlus</td><td>Full backups of files and databases, sent to the cloud</td></tr>
+        <tr><td>Multisite sync</td><td>Broadcast</td><td>Publishes a post on the main site and pushes it to chosen subsites</td></tr>
+        <tr><td>Multisite sync</td><td>Auto-Copiar Posts (custom)</td><td>Copies teachers’ posts from the teacher portal to the main site</td></tr>
+        <tr><td>Design</td><td>Elementor, Kadence Blocks</td><td>Visual page builders</td></tr>
+        <tr><td>Design</td><td>Widget Options</td><td>Shows or hides widgets by page, device or role</td></tr>
+        <tr><td>Design</td><td>Advanced iFrame</td><td>Embeds external pages and services inside the site</td></tr>
+        <tr><td>Community</td><td>Ultimate Member</td><td>Registration, login and user profiles on the frontend</td></tr>
+        <tr><td>Community</td><td>WP User Frontend</td><td>Lets users create and edit posts without the admin panel</td></tr>
+        <tr><td>Community</td><td>wpForo</td><td>Full discussion forum</td></tr>
+        <tr><td>Community</td><td>The Events Calendar</td><td>Institute calendar of events</td></tr>
+        <tr><td>Communication</td><td>WP Mail SMTP</td><td>Sends all WordPress email through Resend</td></tr>
+        <tr><td>Communication</td><td>Contact Form 7</td><td>Contact forms; CAPTCHA added site-wide against bots</td></tr>
+        <tr><td>Search</td><td>Ajax Search Lite, Ivory Search</td><td>Live, more accurate search</td></tr>
+        <tr><td>Code and AI</td><td>WPCode Lite</td><td>Adds PHP, CSS or JS snippets without editing theme files</td></tr>
+        <tr><td>Code and AI</td><td>AI Engine</td><td>Connects WordPress to Gemini for the FiveBot assistant</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 id="auto-copiar">Custom plugin: Auto-Copiar Posts</h3>
+    <p><strong>The problem.</strong> Teachers publish news on their private portal (<code>docents.fivebits.site</code>), but the news also had to appear on the public site — without asking teachers to publish everything twice.</p>
+    <p><strong>The solution.</strong> <em>Auto-Copiar Posts (Espai Docent a Principal)</em>, a plugin I wrote for the project. When a teacher publishes from the frontend, the plugin intercepts the action and clones the post into the main site’s database, including:</p>
+    <ul>
+      <li>the title and content,</li>
+      <li>its categories,</li>
+      <li>the featured image, regenerated from scratch at byte level to avoid server blocks when copying media between sites.</li>
+    </ul>
+
+    <h2 id="contact">Contact page and the FiveBot AI assistant</h2>
+    <p>The <em>Contacta</em> page offers two channels side by side: a formal support form on the left that opens a ticket by email, and an AI assistant on the right that answers quick questions instantly.</p>
+
+    <h3 id="form">The contact form (Contact Form 7)</h3>
+    <p>The form asks for <em>Nom i cognoms</em> (full name), <em>Correu electrònic</em> (email), a dropdown with the <em>Tipus de consulta</em> (type of query), a <em>Descripció del problema</em> (description) and a mandatory privacy checkbox. It was embedded in the page with the shortcode Contact Form 7 generates.</p>
+
+    <h3 id="double">Double notification</h3>
+    <p>One submission sends two emails at once, using the plugin’s Mail and Mail (2) settings:</p>
+    <ol>
+      <li><strong>New-ticket alert for the team.</strong> An email goes to <code>soporte@fivebits.site</code>. Cloudflare Email Routing forwards it to the support owner’s personal inbox, with every field the user filled in.</li>
+      <li><strong>Acknowledgement for the user.</strong> An autoresponder goes to the address the user typed:
+        <blockquote>“Hello [name], we have received your request about [type of query]. Our support team will review it and get back to you as soon as possible.”</blockquote>
+      </li>
+    </ol>
+    <p>Both emails leave through WP Mail SMTP and Resend, signed with the domain’s DNS records, so they reach the inbox.</p>
+
+    <h3 id="fivebot">FiveBot: the AI assistant</h3>
+    <div class="table"><table>
+      <thead><tr><th>Aspect</th><th>Implementation</th></tr></thead>
+      <tbody>
+        <tr><td>Where it lives</td><td>The Contacta page and <code>ai.fivebits.site</code></td></tr>
+        <tr><td>Integration</td><td>AI Engine plugin, connected directly to Google AI Studio with the project’s own API key</td></tr>
+        <tr><td>Models</td><td>A Gemini Flash model, chosen for fast responses in the live chat</td></tr>
+        <tr><td>Personality</td><td>A detailed system prompt: official assistant of Institut F. Vidal i Barraquer, polite and academic tone, answers in Catalan</td></tr>
+        <tr><td>Scope</td><td>Answers only questions about the institute</td></tr>
+        <tr><td>Knowledge base</td><td>The official content and structure of vidalibarraquer.net, downloaded and indexed, so answers come from real data, not web searches</td></tr>
+        <tr><td>Privacy</td><td>Conversations are not stored; a custom JavaScript snippet wipes the session’s chat history when the user reloads or closes the page (GDPR)</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="teachers">Teacher portal (docents.fivebits.site)</h2>
+    <p>Teachers get a separate, private site in the Multisite network where they log in, publish news and coordinate — all from the frontend, without ever touching the WordPress admin panel.</p>
+    <ul>
+      <li><strong>Isolated subdomain.</strong> The portal lives at <code>docents.fivebits.site</code>, apart from the public site, and uses its own minimalist theme (GeneratePress) focused on productivity.</li>
+      <li><strong>Frontend-only authentication.</strong> Access to <code>wp-admin</code> and <code>wp-login.php</code> is blocked. Ultimate Member provides registration, login and password recovery pages built into the site’s design. Teachers have <em>El meu compte</em> (my account), <em>Usuari</em> (user) and <em>Membres</em> (members) tabs to manage their data and see the staff directory.</li>
+      <li><strong>Simple publishing.</strong> With WP User Frontend, a <em>Publica el nou post</em> (publish a new post) tab opens a clean form: title, text, image, publish.</li>
+      <li><strong>Automatic sync to the public site.</strong> Each new post is copied to the public news board by the custom Auto-Copiar Posts plugin, so teachers publish only once.</li>
+      <li><strong>Staff coordination.</strong> The teachers’ dashboard (<em>El meu tauler</em>) embeds a private wpForo forum to discuss circulars, check the calendar and share resources.</li>
+    </ul>
+
+    <h2 id="remote">Remote administration: browser SSH and Filebrowser</h2>
+    <p>The server can be managed from any browser, anywhere, without opening port 22 or using FTP — both tools sit behind the strictest Zero Trust rules.</p>
+
+    <h3 id="ssh">SSH terminal in the browser</h3>
+    <ul>
+      <li><strong>The problem.</strong> Classic remote administration needs port 22 open on the router, which attracts brute-force bots, plus awkward router configuration to reach the server.</li>
+      <li><strong>The solution.</strong> Port 22 stays closed. The subdomain <code>ssh.fivebits.site</code> uses Cloudflare Access browser rendering, which carries SSH over secure web traffic (HTTPS/WebSockets) through the tunnel.</li>
+      <li><strong>The result.</strong> Opening the URL shows a command-line terminal directly in Chrome or Firefox, with no PuTTY and no SSH keys to set up on the client machine.</li>
+    </ul>
+
+    <h3 id="filebrowser">Web file explorer (Filebrowser)</h3>
+    <ul>
+      <li><strong>Replacing FTP.</strong> Instead of an old, insecure protocol and a desktop client such as FileZilla, the server runs Filebrowser, a lightweight open-source binary.</li>
+      <li>Published through the tunnel at <code>archivos.fivebits.site</code>, it offers a modern graphical view of the server’s file system, similar to a private Google Drive.</li>
+      <li><strong>Daily use.</strong> Editing key files such as <code>wp-config.php</code> or <code>.htaccess</code> live, reading server error logs, and uploading backups by drag and drop.</li>
+    </ul>
+
+    <h3 id="perimeter">Double perimeter protection</h3>
+    <p>Exposing a terminal and the whole file system to the internet is high-risk, so both subdomains get the strictest Access policies. A visitor never sees the SSH or Filebrowser login: Cloudflare shows its lock screen first and only lets an allow-listed admin email through after the one-time PIN. The server’s own credentials are the second layer.</p>
+
+    <h2 id="results">Results and lessons learned</h2>
+    <p>The final setup delivers a production-style platform from a home laptop: public, encrypted, protected by Zero Trust and self-recovering, with no hosting bill and no open ports.</p>
+
+    <h3 id="worked">What worked well</h3>
+    <ul>
+      <li><strong>Tunnel-first design.</strong> Making the server connect outward removed port forwarding, DDNS and CGNAT issues in one step, and improved security at the same time.</li>
+      <li><strong>DNS before sites.</strong> Creating records in Cloudflare before each new subsite made new sites go live without surprises.</li>
+      <li><strong>Layered security.</strong> Zero Trust at the edge, a hidden login URL and normal credentials mean no single leaked password opens the system.</li>
+      <li><strong>Email without a mail server.</strong> Email Routing plus Resend gave professional addresses and good deliverability for free.</li>
+    </ul>
+
+    <h3 id="problems">Problems solved along the way</h3>
+    <div class="table"><table>
+      <thead><tr><th>Problem</th><th>Cause</th><th>Fix</th></tr></thead>
+      <tbody>
+        <tr><td>“Too many redirects”</td><td>WordPress Multisite did not know Cloudflare already served HTTPS</td><td><code>$_SERVER['HTTPS'] = 'on';</code> in <code>wp-config.php</code></td></tr>
+        <tr><td>WordPress emails landing in spam</td><td>PHP Mail has no sender reputation</td><td>WP Mail SMTP + Resend, with SPF and DKIM</td></tr>
+        <tr><td>Admin changes not showing</td><td>Cloudflare caching admin pages</td><td>Cache exception rules for admin and forms</td></tr>
+        <tr><td>Teachers publishing twice</td><td>No sync between subsites</td><td>Custom Auto-Copiar Posts plugin</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 id="improvements">Possible improvements</h3>
+    <ul>
+      <li>Move from a laptop to a dedicated server or VPS for better uptime, keeping the tunnel design.</li>
+      <li>Publish the configuration (tunnel, Virtual Hosts, plugin code) in a version-controlled repository, with secrets removed.</li>
+      <li>Add uptime monitoring and alerts for the tunnel and the web server.</li>
+    </ul>
+
+    <p class="doc__end"><a href="index.html#trabajo">← Back to the portfolio</a></p>
+  </main>
+
+  <script src="docs.js" defer></script>
+</body>
+</html>
